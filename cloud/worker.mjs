@@ -194,7 +194,7 @@ async function handle(req,env,ctx) {
 export default {
     async fetch(req,env,ctx){
         const url=new URL(req.url);
-        if(url.pathname==='/')return Response.redirect(new URL('/private.html',url),302);
+        if(url.pathname==='/')return Response.redirect(new URL('/open.html'+url.search,url),302);
         if(!url.pathname.startsWith(PREFIX+'/'))return env.ASSETS.fetch(req);
         let response;
         try{response=await handle(req,env,ctx);}

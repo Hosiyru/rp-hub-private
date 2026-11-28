@@ -10,10 +10,7 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
     <meta name="rphub-update-api" content="">
     <title>RP Hub</title>
-    <script>
-        if ('serviceWorker' in navigator && location.hostname !== 'rphub.local' && window.isSecureContext && location.protocol !== 'file:')
-            navigator.serviceWorker.register('./offline.js').catch(error => console.warn('离线界面暂不可用',error));
-    </script>
+    <script defer src="assets/js/web-shell.js"></script>
     <script src="assets/vendor/tailwind.js"></script>
     <script src="assets/vendor/vue.global.prod.js"></script>
     <script src="assets/vendor/marked.min.js"></script>
