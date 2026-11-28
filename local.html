@@ -28,6 +28,6 @@ function openGalleryLink(){if(location.hash==='#gallery')location.replace('index
 window.addEventListener('hashchange',openGalleryLink);
 openGalleryLink();
 if (location.protocol !== 'file:' && !new URLSearchParams(location.search).has('preview'))
-    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','fate-saves','private-api','private-archives','image-removals','sync-format','private-sync','legacy-shards','image-thumbs','image-library','image-provider'])
+    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','fate-saves','private-api','private-archives','image-removals','sync-format','card-sync-merge','private-sync','legacy-shards','image-thumbs','image-library','image-provider'])
         document.write('<script src="assets/js/' + name + '.js"><\/script>');
 </script><script src="assets/js/local-panel.js"></script></body></html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>私人站点 · RP-Hub</title>
-<link rel="stylesheet" href="assets/css/local.css"><link rel="stylesheet" href="assets/css/private.css"><script defer src="assets/js/web-shell.js"></script></head>
+<link rel="stylesheet" href="assets/css/theme.css"><script src="assets/js/theme.js"></script><link rel="stylesheet" href="assets/css/local.css"><link rel="stylesheet" href="assets/css/private.css"><script defer src="assets/js/web-shell.js"></script></head>
 <body><main>
 <header><a href="index.html">‹ 本地游玩</a><a href="deploy.html">部署到我的 CF</a></header>
 <h1>私人站点</h1><p id="where">连接玩家自己的站点，使用本站账号。</p>
@@ -20,7 +20,7 @@
 <section id="account" hidden><h2 id="identity">本站账号</h2><div class="row actions"><button id="pair">生成手机配对码</button><button id="invite" hidden>生成邀请码</button><button id="logout">解绑此设备</button></div>
 <div id="ticketBox" hidden><img id="qr" width="224" height="224" alt="手机一次性登录二维码"><p id="ticketInfo"></p><button id="copyTicket">复制</button><button id="hideTicket">收起</button></div></section>
 <section id="sync" hidden><h2>继续游玩</h2><label for="syncMode">此设备的同步方式</label><select id="syncMode"><option value="manual">手动</option><option value="auto">自动接续</option></select>
-<p>自动模式下，私人站点可代为生成普通聊天回复，模型密钥加密保存在本站。</p><p id="syncState" role="status"></p><div class="row actions"><button id="push">上传本机进度</button><button id="pull">拉取并打开云档</button><button id="listBranches">查看云端分支</button></div><label id="branchRow" hidden>要打开的分支<select id="branches"></select></label></section>
+<p>自动模式下，私人站点可代为生成普通聊天回复，模型密钥加密保存在本站。</p><p id="syncState" role="status"></p><button type="button" id="chooseBook" hidden>选择版本</button><details id="syncDevice" hidden><summary>设备名称</summary><label for="deviceName">本设备在世界书候选中显示的名称</label><input id="deviceName" maxlength="80"><button type="button" id="renameDevice">保存名称</button></details><div class="row actions"><button id="push">上传本机进度</button><button id="pull">拉取并打开云档</button><button id="listBranches">查看云端分支</button></div><label id="branchRow" hidden>要打开的分支<select id="branches"></select></label></section>
 <section id="jobs" hidden><h2>后台生成</h2><button id="loadJobs">查看本站任务</button><div id="jobList"></div><pre id="jobOutput" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></section>
 <section id="migration" hidden><h2>首次迁入</h2><p>先看两边各有什么。确认后，本机进度在云端另存一份，选中的云档在本机另开进度。</p>
 <button id="preview">比较本机与云端</button><button id="resume" hidden>继续上次中断的迁入</button>
@@ -37,7 +37,7 @@
 </main>
 <script src="assets/js/local-scope.js"></script><script src="assets/js/local-library.js"></script>
 <script src="assets/js/local-archive.js"></script><script src="assets/js/capture-cache.js"></script><script src="assets/js/archive-stream.js"></script><script src="assets/js/private-archives.js"></script>
-<script src="assets/js/fate-saves.js"></script><script src="assets/js/private-api.js"></script><script src="assets/js/image-removals.js"></script><script src="assets/js/sync-format.js"></script><script src="assets/js/private-sync.js"></script>
+<script src="assets/js/card-recovery.js"></script><script src="assets/js/fate-saves.js"></script><script src="assets/js/private-api.js"></script><script src="assets/js/image-removals.js"></script><script src="assets/js/sync-format.js"></script><script src="assets/js/card-sync-merge.js"></script><script src="assets/js/private-sync.js"></script><script src="assets/js/worldbook-choice.js"></script>
 <script src="assets/js/built-in-content.js"></script><script src="assets/js/core-utils.js"></script><script src="assets/js/api-utils.js"></script><script src="assets/js/private-jobs.js"></script>
 <script src="assets/vendor/qrcode.js"></script><script src="assets/vendor/jsQR.js"></script>
 <script src="assets/js/private-site.js"></script></body></html>

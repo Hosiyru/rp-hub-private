@@ -85,7 +85,7 @@ export async function generationRoute({env,account,req,path,method,readJson,sha}
         if(!inserted.meta.changes)await env.ARCHIVES.delete(object);
         prior=await lookup();
     }
-    if(!prior)reject(409,'发起消息所在的存档尚未确认');
+    if(!prior){if(commit)await commit.result();reject(409,'发起消息所在的存档尚未确认');}
     if(prior.fingerprint!==fingerprint)reject(409,'任务编号已用于另一条请求');
     if(prior.status==='queued')await env.JOBS.send({type:'generation',account,id});
     return Response.json({id,status:prior.status,commit:commit?await commit.result():undefined});

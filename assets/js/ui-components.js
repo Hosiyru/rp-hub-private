@@ -288,11 +288,12 @@
             currentView: { type: String, required: true },
             open: Boolean,
             imageJob: Object,
+            bookPending: Boolean,
             memoryProcessing: Boolean,
             uiTemplateRunning: Boolean,
             user: { type: Object, required: true }
         },
-        emits: ['update:current-view', 'close'],
+        emits: ['update:current-view', 'close','choose-book'],
         setup(props, { emit }) {
             const { ref, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
             window.RPHubUpdateCheck.useUpdateCheck();
@@ -374,7 +375,12 @@
                             <section v-for="section in sections" :key="section.label" class="app-navigation-section">
                                 <h3 :style="{ '--i': section.offset }">{{ section.label }}</h3>
                                 <div class="app-navigation-grid" :class="{ 'app-navigation-grid--online': section.label === '在线' }">
-                                    <button v-for="(item, itemIndex) in section.items" :key="item.view" type="button"
+                                    <template v-for="(item, itemIndex) in section.items" :key="item.view">
+                                    <div v-if="item.view==='worldinfo'&&bookPending" class="wb-nav-pair">
+                                        <button type="button" class="app-navigation-item" @click="selectView(item.view)"><span class="app-navigation-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path :d="item.icon" stroke-width="1.7"/></svg></span><span>{{item.label}}</span></button>
+                                        <button type="button" class="wb-nav-choice" @click="$emit('choose-book')">选版本</button>
+                                    </div>
+                                    <button v-else type="button"
                                         class="app-navigation-item" :class="{ 'is-current': item.view === currentView }"
                                         :style="{ '--i': section.offset + itemIndex + 1 }"
                                         :aria-current="item.view === currentView ? 'page' : null"
@@ -395,7 +401,7 @@
                                         <i v-if="item.view==='gallery' && imageJob && ['paused','running'].includes(imageJob.status)" class="gallery-job-ring" :style="{'--done': (100*imageJob.at/imageJob.total)+'%'}" aria-label="图库删除进度"></i>
                                         <i v-if="(item.status === 'memory' && memoryProcessing) || (item.status === 'ui' && uiTemplateRunning)"
                                             class="app-navigation-status" aria-label="处理中"></i>
-                                    </button>
+                                    </button></template>
                                 </div>
                             </section>
                         </nav>

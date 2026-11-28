@@ -81,9 +81,9 @@
     async function sessionReady() {
         account=await api('/me');
         RPPrivateSync.reset();$('jobList').replaceChildren();$('jobOutput').textContent='';
-        RPPrivateAPI.save({...saved(),account:account.id,storage:linked.storage==='basic'?'basic':'full',syncVersion:linked.syncVersion,gameVersion:linked.gameVersion,imageVersion:linked.imageVersion,recoveryVersion:linked.recoveryVersion});
+        RPPrivateAPI.save({...saved(),account:account.id,storage:linked.storage==='basic'?'basic':'full',syncVersion:linked.syncVersion,mergeVersion:linked.mergeVersion,gameVersion:linked.gameVersion,imageVersion:linked.imageVersion,recoveryVersion:linked.recoveryVersion});
         if(linked.syncVersion===1)RPPrivateSync.restoreMode(local.getItem('__rph_mode_'+journalKey()));
-        show('jobs',linked.syncVersion===1);show('sync',linked.syncVersion===1);$('syncMode').value=RPPrivateSync.mode();renderSync();
+        show('jobs',linked.syncVersion===1);show('sync',linked.syncVersion===1);show('syncDevice',linked.mergeVersion===1);$('syncMode').value=RPPrivateSync.mode();renderSync();
         RPPrivateSync.schedule(1000);
         $('identity').textContent=account.name+(account.role==='owner'?' · 站主':'');
         show('auth',false);show('account',true);show('migration',true);show('health',account.role==='owner');show('invite',account.role==='owner');
@@ -104,7 +104,7 @@
         if(!res.ok)throw Error('无法连接私人站点。可返回本地游玩，稍后重试。');
         const info=await res.json();
         if(info.service!=='rp-hub-private'||info.version!==1||!/^[a-f0-9]{32}$/.test(info.site))throw Error('该地址未部署兼容的 RP-Hub 私人站点');
-        linked={site:info.site,origin,release:info.release,claimed:info.claimed,syncVersion:info.syncVersion||0,gameVersion:info.gameVersion||0,imageVersion:info.imageVersion||0,recoveryVersion:info.recoveryVersion||0};pairTicket=ticket;
+        linked={site:info.site,origin,release:info.release,claimed:info.claimed,syncVersion:info.syncVersion||0,mergeVersion:info.mergeVersion||0,gameVersion:info.gameVersion||0,imageVersion:info.imageVersion||0,recoveryVersion:info.recoveryVersion||0};pairTicket=ticket;
         resetRelease();account=null;preview=null;
         $('address').value=origin;$('where').textContent=origin;$('result').replaceChildren();
         for(const id of ['account','migration','health','comparison','ticketBox','jobs','sync'])show(id,false);
@@ -234,12 +234,16 @@
     });
     function renderSync(){
         $('syncState').textContent=RPPrivateSync.status;
+        const book=RPPrivateSync.book;show('chooseBook',!!book&&!book.chosen);
         const select=$('branches'),value=select.value;
         select.replaceChildren(...RPPrivateSync.heads.map(h=>new Option(h.label+' · '+(h.branch==='main'?'主进度':h.branch.slice(0,8))+' · '+new Date(h.created*1000).toLocaleString(),h.branch)));
         if([...select.options].some(o=>o.value===value))select.value=value;
         show('branchRow',select.length>1);
     }
     window.addEventListener('rph-sync-status',renderSync);
+    $('chooseBook').onclick=()=>RPWorldbookChoice.open().catch(e=>say(e.message));
+    $('syncDevice').ontoggle=async()=>{if($('syncDevice').open)try{$('deviceName').value=await RPPrivateSync.deviceName();}catch(e){say(e.message);}};
+    $('renameDevice').onclick=perform(async()=>{$('deviceName').value=await RPPrivateSync.deviceName($('deviceName').value);say('设备名称已保存');});
     $('syncMode').onchange=()=>RPPrivateSync.changeMode($('syncMode').value);
     $('push').onclick=perform(()=>RPPrivateSync.run('push'));
     $('pull').onclick=perform(()=>RPPrivateSync.run('pull',$('branches').value));

@@ -53,7 +53,7 @@ async function handle(req,env,ctx) {
     const keyHash=(purpose,value)=>sha(site+'/'+purpose+'/'+value);
     if(path==='/site' && method==='GET'){
         const owner=await db.prepare("SELECT 1 AS ok FROM accounts WHERE role='owner'").first();
-        return json({service:'rp-hub-private',version:1,syncVersion:1,gameVersion:1,imageVersion:1,recoveryVersion:1,release:installed,...(env.ARCHIVES?{storage:'full'}:{}),site,claimed:!!owner});
+        return json({service:'rp-hub-private',version:1,syncVersion:1,mergeVersion:1,gameVersion:1,imageVersion:1,recoveryVersion:1,release:installed,...(env.ARCHIVES?{storage:'full'}:{}),site,claimed:!!owner});
     }
     if(req.headers.get('X-RP-Site')!==site) problem(409,'站点身份发生变化，请重新选择站点');
     const mint=async account=>{
@@ -198,7 +198,7 @@ export default {
         if(!url.pathname.startsWith(PREFIX+'/'))return env.ASSETS.fetch(req);
         let response;
         try{response=await handle(req,env,ctx);}
-        catch(e){response=json({error:e.status?e.message:'站点服务暂不可用，请检查绑定和数据库迁移',code:e.code,official:e.official},e.status||503);}
+        catch(e){response=json({error:e.status?e.message:'站点服务暂不可用，请检查绑定和数据库迁移',code:e.code,official:e.official,head:e.head},e.status||503);}
         const h=response.headers;h.set('Cache-Control','no-store');h.set('Vary','Origin');h.set('X-Content-Type-Options','nosniff');
         if(req.headers.get('Origin')===APK){
             h.set('Access-Control-Allow-Origin',APK);h.set('Access-Control-Allow-Headers','Content-Type,Authorization,X-RP-Site,X-RP-Account');

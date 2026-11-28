@@ -97,7 +97,7 @@
 
         <button v-if="currentView !== 'gallery' && galleryJobLabel" type="button" class="gallery-job-pill" @click="openLocalArchives('gallery-progress')"><i aria-hidden="true" class="gallery-job-ring" :style="{'--done':(100*galleryJob.at/galleryJob.total)+'%'}"></i>{{ galleryJobLabel }}</button>
 
-        <app-navigation :image-job="galleryJob" :current-view="currentView" :open="isNavigationOpen"
+        <app-navigation :book-pending="bookPending" @choose-book="closeNavigation(); selectWorldBook()" :image-job="galleryJob" :current-view="currentView" :open="isNavigationOpen"
             :memory-processing="isActiveBatchExtracting"
             :ui-template-running="uiTemplateUpdateStatus.state === 'running'" :user="user"
             @update:current-view="$event === 'gallery' ? openLocalArchives('gallery') : currentView = $event"
@@ -216,7 +216,7 @@
                     <div class="relative h-12 flex items-center justify-between px-4 pointer-events-auto">
                         <div class="flex items-center min-w-0">
                             <button v-if="!isChatFullscreen" @click="toggleNavigation"
-                                class="app-nav-trigger app-nav-trigger--chat" aria-label="打开导航" aria-haspopup="dialog" aria-controls="app-navigation-panel">
+                                class="app-nav-trigger app-nav-trigger--chat" :class="{'wb-pending':bookPending}" :aria-label="bookPending?'打开导航，全局世界书有版本待选':'打开导航'" aria-haspopup="dialog" aria-controls="app-navigation-panel">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor"><use href="#icon-menu"></use></svg>
                             </button>
                             <div v-if="currentCharacter" class="flex items-center min-w-0 cursor-pointer"
@@ -1066,7 +1066,7 @@
             </div>
 
             <iframe v-if="currentView === 'gallery'" :cards.prop="characters" :src="galleryPath" title="图库" class="w-full flex-1 min-h-0 border-0"
-                @gallery-menu="toggleNavigation" @gallery-cloud="openLocalArchives($event.detail)" @gallery-chat="currentView = 'chat'" @gallery-image-change="refreshGalleryImage($event.detail)"></iframe>
+                @gallery-menu="toggleNavigation" @gallery-cloud="openLocalArchives($event.detail)" @gallery-image-change="refreshGalleryImage($event.detail)"></iframe>
 
             <!-- Settings View -->
             <div v-if="currentView === 'settings'" class="management-view settings-view">
@@ -2541,7 +2541,7 @@
 
     <script>
         (function (stamp) {
-            ['local-library', 'local-archive','capture-cache','archive-stream', 'card-recovery', 'local-native', 'private-api', 'private-archives', 'image-removals', 'sync-format', 'private-sync', 'private-jobs', 'image-thumbs','image-library','image-jobs', 'image-provider','gallery-storage', 'built-in-content', 'core-utils', 'api-utils', 'data-services', 'runtime-services', 'cloud-backup',
+            ['local-library', 'local-archive','capture-cache','archive-stream', 'card-recovery', 'local-native', 'private-api', 'private-archives', 'image-removals', 'sync-format', 'card-sync-merge','private-sync','worldbook-choice', 'private-jobs', 'image-thumbs','image-library','image-jobs', 'image-provider','gallery-storage', 'built-in-content', 'core-utils', 'api-utils', 'data-services', 'runtime-services', 'cloud-backup',
                 'update-check', 'ui-components', 'app'].forEach(name => {
                 document.write('<script src="assets/js/' + name + '.js?v=' + stamp + '"><\/script>');
             });

@@ -363,8 +363,9 @@
             });
         });
     }
-    async function activate(id) {
+    async function activate(id,check) {
         if (!(await runs()).some(r=>r.id===id)) throw Error('进度不存在');
+        check?.();
         sessionStorage.setItem(scope.activeKey,id);
         scope.disk.setItem(scope.activeKey,id);
     }

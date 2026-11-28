@@ -2621,3 +2621,9 @@ button.sortable-item-main:focus-visible { outline: 2px solid rgb(var(--primary-4
 .gallery-job-pill { position: fixed; z-index: 35; bottom: calc(6.5rem + env(safe-area-inset-bottom)); right: 14px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border: 1px solid var(--c-border); border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--c-accent-text); background: var(--glass-bg-strong); backdrop-filter: blur(16px); box-shadow: var(--shadow-3); }
 .gallery-job-ring { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--c-accent-text) var(--done),var(--c-border) 0); mask: radial-gradient(circle,transparent 43%,black 48%); }
 .gallery-job-pill .gallery-job-ring { width: 28px; height: 28px; }
+
+.app-nav-trigger--chat.wb-pending{position:relative}
+.app-nav-trigger--chat.wb-pending::after{content:'';position:absolute;top:5px;right:4px;width:7px;height:7px;border-radius:50%;background:rgb(var(--red-500));box-shadow:0 0 0 1.5px rgb(0 0 0/.35);pointer-events:none}
+.wb-nav-pair{display:flex;align-items:stretch;border-radius:var(--radius-lg,14px);background:var(--c-raised);overflow:hidden}
+.wb-nav-pair .app-navigation-item{flex:1;min-width:0;padding-right:0}
+.wb-nav-choice{min-width:48px;min-height:48px;font:inherit;font-size:12px;font-weight:600;color:var(--c-accent-text)}

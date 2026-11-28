@@ -206,5 +206,5 @@
         await fill(source,part.dbs.flatMap(d=>d.stores.flatMap(s=>s.rows.map(r=>r[1]))));
         source.check?.();return part;
     }
-    window.RPCardRecovery={selection,library,list,readCard,extract,merge};
+    window.RPCardRecovery={selection,library,list,readCard,extract,merge,scoped,belongs};
 })();

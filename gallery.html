@@ -3,9 +3,9 @@
 <title>图库 · RP-Hub</title><link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/gallery.css"><script src="assets/js/theme.js"></script><script defer src="assets/js/web-shell.js"></script></head>
 <body>
 <aside class="rail" aria-label="图库分组">
-  <header class="rh"><button id="listBack" class="back mobile-only" aria-label="返回聊天"><span data-icon="back"></span></button><button class="logo app-nav-trigger--embedded" id="menu" aria-label="打开导航" title="打开导航"><span data-icon="img" aria-hidden="true"></span></button><div><h1>图库</h1><p id="summary"></p></div></header>
+  <header class="rh"><button class="app-nav-trigger app-nav-trigger--embedded" id="menu" aria-label="打开导航" title="打开导航"><svg aria-hidden="true" viewBox="0 0 24 24"><symbol id="icon-menu" viewBox="0 0 24 24"><path stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></symbol><use href="#icon-menu"/></svg></button><span class="logo" data-icon="img" aria-hidden="true"></span><h1>图库</h1></header>
   <form class="search" id="searchForm" role="search"><span data-icon="search" aria-hidden="true"></span><input id="search" type="search" aria-label="搜索角色或提示词" placeholder="搜索角色或提示词"></form>
-  <div class="rail-scroll"><nav class="nav" id="groups" aria-label="图片分组"></nav><h2 class="sect">角色卡</h2><nav class="nav" id="owners" aria-label="按角色卡看图"></nav></div>
+  <div class="rail-scroll"><nav class="nav" id="groups" aria-label="图片分组"></nav><h2 class="sect">角色卡</h2><p id="emptyOwners" hidden>还没有角色卡生成过图片</p><nav class="nav" id="owners" aria-label="按角色卡看图"></nav></div>
   <section class="meter" id="cloudCapacity" hidden><button id="refreshUsage" class="l" title="刷新用量"><b id="meterName">私人站点 R2</b><span id="cloudUsage"></span></button><div id="r2Bar" class="bar"><i></i><em></em></div><small id="usageTime"></small></section>
 </aside>
 <main class="main"><header class="top hd management-page-heading">
@@ -14,14 +14,15 @@
   <div class="tt"><h2 id="title">全部图片</h2><p id="galleryCount"></p><button id="switchGroup" class="mobile-only" aria-label="切换角色卡分组" title="切换角色卡分组" hidden></button></div>
   <div class="tools acts">
     <button id="blur" class="btn icon ib settings-icon-button" title="遮挡缩略图" aria-label="遮挡缩略图" aria-pressed="true"><span data-icon="eyeoff" aria-hidden="true"></span></button>
-    <button id="stars" class="btn desktop-action settings-action" aria-label="保留图片"><span data-icon="star" aria-hidden="true"></span>保留</button>
-    <button id="export" class="btn desktop-action settings-action" ><span data-icon="dl" aria-hidden="true"></span>导出</button>
-    <button id="deleteMenuButton" class="btn danger ib red" aria-label="删除" aria-haspopup="dialog" aria-expanded="false"><span data-icon="trash" aria-hidden="true"></span><span class="desktop-action">删除</span></button>
-    <button id="moreMenuButton" class="btn icon ib settings-icon-button" aria-label="更多" aria-haspopup="dialog" aria-expanded="false"><span data-icon="more" aria-hidden="true"></span></button>
-    <button id="all" class="btn" hidden>全选</button><button id="refreshStorage" class="btn ib" hidden aria-label="刷新"><span data-icon="refresh" aria-hidden="true"></span><span class="desktop-action">刷新</span></button>
+    <button id="stars" class="btn icon desktop-action" title="保留图片" aria-label="保留图片" disabled><span data-icon="star" aria-hidden="true"></span></button>
+    <button id="export" class="btn icon desktop-action" title="导出" aria-label="导出" disabled><span data-icon="dl" aria-hidden="true"></span></button>
+    <button id="deleteMenuButton" class="btn icon ib red" title="删除" aria-label="删除" disabled aria-haspopup="dialog" aria-expanded="false"><span data-icon="trash" aria-hidden="true"></span></button>
+    <button id="moreMenuButton" class="btn icon ib settings-icon-button" title="更多" aria-label="更多" aria-haspopup="dialog" aria-expanded="false"><span data-icon="more" aria-hidden="true"></span></button>
+    <button id="all" class="btn" hidden>全选</button><button id="refreshStorage" class="btn icon ib" title="刷新" hidden aria-label="刷新"><span data-icon="refresh" aria-hidden="true"></span></button>
   </div></header>
   <section class="job" id="jobPanel" hidden aria-label="删除进度"><div class="job-copy"><b id="jobTitle"></b> <span id="jobDetail"></span> <button class="fail" id="jobFailures" hidden></button></div><div class="job-actions acts"><button id="jobPause" class="btn sm">暂停</button><button id="jobCancel" class="btn sm danger">取消</button></div><progress id="jobBar" aria-label="已处理图片"></progress></section>
   <section class="goal" id="quickSummary" hidden><div class="g"><div class="t"><b id="targetSummary"></b><span id="goalBytes"></span></div><div class="bar" id="goalBar"><i></i></div></div><div class="short" id="shortfall"><span></span><button id="topUp" class="btn sm">按时间补足</button></div></section>
+  <div class="gallery-empty" id="emptyGallery" hidden><span class="ei" data-icon="img" aria-hidden="true"></span><b>还没有图片</b><p>聊天里生成的图片会自动收进这里，<br>按角色卡分组。</p></div>
   <div class="scroll gallery-scroll"><div id="imageList" class="grid"></div><p id="empty" class="empty-state" hidden></p><button id="moreImages" class="btn" hidden>显示更多图片</button></div>
   <section class="pg" id="storagePage" hidden aria-label="存储明细">
     <section class="box" id="cloudBox" hidden><h5>私人站点 R2 <span>免费额度 10 GB</span></h5><div class="big"><b id="r2Bytes"></b><span>/ 10 GB</span></div><div class="bar"><i></i><em></em></div><div class="scale"><span>0</span><span>8 GB 提醒</span><span>10 GB</span></div><div id="cloudRows"></div><button class="btn danger wide" id="storageClean"><span data-icon="broom" aria-hidden="true"></span>快捷清理</button></section>
@@ -65,7 +66,7 @@
 </div></dialog>
 <script>
 if (window === window.parent && location.protocol !== 'file:') {
-    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','private-api','private-archives','image-removals','sync-format','private-sync','image-thumbs','image-library','image-jobs','image-provider'])
+    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','private-api','private-archives','image-removals','sync-format','card-sync-merge','private-sync','image-thumbs','image-library','image-jobs','image-provider'])
         document.write('<script src="assets/js/'+name+'.js"><\/script>');
 }
 </script><script src="assets/js/gallery-storage.js"></script><script src="assets/js/gallery-export.js"></script><script src="assets/js/gallery.js"></script></body></html>

@@ -1,0 +1,25 @@
+.wb-dialog{width:min(920px,calc(100vw - 32px));height:min(640px,calc(100dvh - 48px));max-width:none;max-height:none;padding:0;margin:auto;background:var(--c-surface,#fff);color:var(--c-text,#172033);border:1px solid var(--c-border,#ddd);border-radius:20px;box-shadow:var(--shadow-3);font:14px/1.5 var(--font-sans,sans-serif)}
+.wb-dialog::backdrop{background:rgb(15 23 42/.45)}.wb-dialog .wb-shell{position:static;display:block;height:100%;background:transparent;padding:0}
+.wb-panel{height:100%;display:flex;flex-direction:column}.wb-panel .editor-modal-header,.wb-panel footer{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--c-border-soft,#ddd)}
+.wb-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgb(var(--primary-50));color:var(--c-accent-text);font-size:22px}
+.wb-panel h2{font-size:17px;margin:0}.wb-panel small{display:block;font-size:12px;color:var(--c-text-3)}.wb-panel .modal-close-button{margin-left:auto;width:36px;height:36px}.wb-panel .modal-close-button svg{width:20px;height:20px}
+.wb-content{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px;background:var(--c-canvas);padding:18px 22px}
+.wb-content p{margin:0}.wb-note,.wb-using{padding:9px 12px;border:1px solid var(--c-border);border-radius:12px;font-size:13px;background:var(--c-surface)}
+.wb-using{background:rgb(var(--amber-50));color:rgb(var(--amber-700));border-color:rgb(var(--amber-200));font-size:12px}
+.wb-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+.wb-card,.wb-many{border:1.5px solid var(--c-border);border-radius:16px;background:var(--c-surface)}
+.wb-card.wb-on{border-color:rgb(var(--primary-500));box-shadow:0 0 0 3px rgb(var(--primary-500)/.14)}
+.wb-card label,.wb-changes summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.wb-card label>small,.wb-changes summary span{margin-left:auto}
+.wb-card input{width:20px;height:20px;accent-color:rgb(var(--primary-600))}.wb-changes summary{border-top:1px solid var(--c-border-soft);font-size:13px}.wb-changes summary span{color:var(--c-text-3);font-size:12px}
+.wb-changes details>div{margin:0 14px 12px;border:1px solid var(--c-border);border-radius:10px;padding:9px}.wb-changes pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 9px;font:inherit}
+.wb-panel footer{border-top:1px solid var(--c-border-soft);border-bottom:0;justify-content:flex-end}.wb-panel footer small{margin-right:auto}.wb-panel footer button{height:40px;padding:0 20px;border:1px solid var(--c-border);border-radius:12px;font-weight:600;background:var(--c-surface)}
+.wb-panel footer .wb-primary{background:rgb(var(--primary-600));color:white}.wb-panel button:disabled{opacity:.45}
+@media(min-width:701px){.wb-many{display:flex;flex-direction:column;position:relative;min-height:270px;padding-right:58%;gap:0}.wb-many .wb-card{border:0;border-radius:0;width:100%;box-shadow:none}.wb-many .wb-on{background:var(--c-raised)}.wb-many .wb-changes{display:none;position:absolute;inset:0 0 0 42%;overflow:auto;border-left:1px solid var(--c-border)}.wb-many .wb-visible{display:block}}
+@media(max-width:700px){.wb-dialog{width:100vw;height:calc(100dvh - 54px);margin:auto 0 0;border-radius:24px 24px 0 0}.wb-panel:before{content:"";width:36px;height:4px;border-radius:2px;background:var(--c-border-strong);margin:8px auto 0}.wb-content{padding:14px 16px}.wb-choices{display:flex;flex-direction:column}.wb-card{width:100%}.wb-panel footer{padding:12px 16px max(18px,env(safe-area-inset-bottom))}.wb-panel footer small{display:none}.wb-panel footer button{height:46px;flex:1}.wb-panel footer .wb-primary{flex:1.6}}
+
+.wb-svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-note,.wb-using{display:flex;align-items:flex-start;gap:9px}.wb-note>.wb-svg{color:rgb(var(--green-600));margin-top:2px}.wb-using>.wb-svg{width:15px;height:15px;margin-top:2px}
+.wb-device{width:34px;height:34px;flex:none;border-radius:10px;background:var(--c-raised);color:var(--c-text-2);display:grid;place-items:center}
+.wb-changes summary .wb-tag{margin-left:0;background:rgb(var(--amber-100));color:rgb(var(--amber-700));font:600 11px/18px var(--font-sans,sans-serif);border-radius:6px;padding:0 6px}
+.wb-changes .wb-tag[data-kind=新增]{background:rgb(var(--green-100));color:rgb(var(--green-700))}.wb-changes .wb-tag[data-kind=删除]{background:rgb(var(--red-100));color:rgb(var(--red-700))}
+.wb-changes summary>.wb-svg{margin-left:auto;width:14px;height:14px}.wb-changes details[open]>summary>.wb-svg{transform:rotate(180deg)}

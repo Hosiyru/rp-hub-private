@@ -61,7 +61,11 @@
         for(const id of source?source.ids:Object.keys(pkg.body.blocks).sort()){
             const image=picturesByBlock.get(id),chat=chats.has(id);
             let recipe;
-            if(source && saveParts){
+            const reusable=await source?.recipe?.(id);
+            if(reusable){
+                recipe=reusable.value;
+                for(const part of reusable.parts)allParts.add(part);
+            }else if(source && saveParts){
                 const build=async()=>{
                     const group=new Map();
                     const value=await makeRecipe(await source.readBlock(id),image,chat,(k,v)=>group.set(k,v));
@@ -81,6 +85,8 @@
         const inv=RPLocalArchive.inventory(pkg)[run.id];
         const manifest={gameVersion:1,root,parts:[...allParts].sort(),label:summary.names[0]||'游玩进度',cards:inv.cards,deleted:inv.deleted||[],
             points:points.filter(p=>!p.recycle).map(p=>p.time+'/'+p.name)};
+        const versions=run.state.dbs.find(d=>d.name==='RPHubDB')?.stores.find(s=>s.name==='store')?.rows.filter(([k,id])=>k==='__rph_book_version/'+id).map(r=>r[1]);
+        if(versions?.length)manifest.bookRefs=versions;
         if(picturesByBlock.size)manifest.galleryVersion=1;
         const restored=(inv.restored||[]).filter(id=>inv.cards.includes(id)&&!manifest.deleted.includes(id));
         if(restored.length)manifest.restored=restored;
@@ -137,7 +143,17 @@
         }
         const available=Object.fromEntries(meta.blocks.map(([id])=>[id,true]));
         for(const state of states)RPLocalArchive.validateState(state,available);
-        return {meta,readBlock:id=>Object.hasOwn(added,id)?added[id]:readBlock(id)};
+        async function recipe(id){
+            if(Object.hasOwn(added,id))return;
+            const value=recipes.get(id);
+            if(!value)return;
+            if(!value.groups)return {value,parts:value.parts||value};
+            const parts=new Set(value.groups.flat());
+            for(const group of value.groups)for(const entry of JSON.parse(await join(group)))
+                for(const part of entry.parts||[])parts.add(part);
+            return {value,parts:[...parts]};
+        }
+        return {meta,recipe,readBlock:id=>Object.hasOwn(added,id)?added[id]:readBlock(id)};
     }
     async function unpack(manifest,read){
         const {meta,readBlock}=await openBackup(manifest,read),blocks=Object.create(null);

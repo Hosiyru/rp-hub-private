@@ -43,7 +43,6 @@ pause:'<path d="M9 5v14M15 5v14"/>'};
     const message=e=>{(viewer.open?el('viewerStatus'):el('status')).textContent=e.message||String(e);};
     const changeParent=slot=>window.frameElement?.dispatchEvent(new CustomEvent('gallery-image-change',{detail:slot}));
     el('menu').onclick=()=>window.frameElement?window.frameElement.dispatchEvent(new Event('gallery-menu')):location.assign('index.html');
-    el('listBack').onclick=()=>window.frameElement?window.frameElement.dispatchEvent(new Event('gallery-chat')):location.assign('index.html');
     if(!api){message('请从 RP-Hub 侧边栏打开图库。');return;}
     const activeThumbs=new Map(),tickets=new WeakMap();
     const thumbs=new IntersectionObserver(events=>{
@@ -89,7 +88,7 @@ pause:'<path d="M9 5v14M15 5v14"/>'};
         b.append(avatar(art,kind),node('span','name',name),node('span','cnt count',String(count??'')),chevron);b.onclick=()=>navigate(id);return b;
     }
     function renderRail(){
-        const originals=originalItems();el('summary').textContent=measure(originals);
+        const originals=originalItems();el('emptyOwners').hidden=byOwner.size!==0;
         clear(el('groups'));clear(el('owners'));
         el('groups').append(row('all','全部图片',originals.length),row('storage','存储空间',null,null,'db'));
         const missing=entries.length-originals.length;
@@ -118,7 +117,9 @@ pause:'<path d="M9 5v14M15 5v14"/>'};
         const counts=group==='missing'?groupItems.length+' 个图位':measure(groupItems.filter(i=>i.digest));
         el('galleryCount').textContent=group==='storage'?checkedTime():selecting==='quick'?'目标：'+targetLabel:
             selecting==='export'?'选择导出 · '+counts:selecting==='delete'?title+' · '+counts:selecting==='keep'?'已保留的图，快捷清理会跳过':counts;
-        document.querySelector('.gallery-scroll').hidden=group==='storage';el('storagePage').hidden=group!=='storage';
+        const emptyGallery=!entries.length&&group==='all'&&!selecting;
+        el('emptyGallery').hidden=!emptyGallery;
+        document.querySelector('.gallery-scroll').hidden=group==='storage'||emptyGallery;el('storagePage').hidden=group!=='storage';
         el('showStorage').disabled=group==='storage';el('refreshStorage').hidden=group!=='storage';
         document.querySelector('.top').classList.toggle('selhd',!!selecting);
 
@@ -184,6 +185,8 @@ pause:'<path d="M9 5v14M15 5v14"/>'};
     function updateSelection(){
         const exporting=selecting==='export';
         for(const key of ['stars','export','blur','deleteMenuButton','moreMenuButton'])el(key).hidden=!!selecting||group==='storage';
+        if(!entries.length){el('blur').hidden=true;el('moreMenuButton').hidden=true;}
+        for(const key of ['stars','export','deleteMenuButton'])el(key).disabled=!entries.length;
         el('back').hidden=!!selecting;el('switchGroup').hidden=!selecting;
         for(const key of ['all','cancel','dock'])el(key).hidden=!selecting;
         el('zip').hidden=!exporting;el('filterPicked').hidden=saving||(!exporting&&selecting!=='delete');

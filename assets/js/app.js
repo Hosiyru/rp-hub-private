@@ -263,6 +263,13 @@ const app = createApp({
         const currentView = ref(location.hash === '#gallery' ? 'gallery' : 'chat');
         if (location.hash === '#gallery') history.replaceState(null, '', location.pathname + location.search);
         const isNavigationOpen = ref(false);
+        const bookPending=ref(false);
+        const updateBookNotice=()=>{const book=window.RPPrivateSync?.book;bookPending.value=!!book&&!book.chosen;};
+        const selectWorldBook=()=>window.RPWorldbookChoice.open().catch(e=>showToast(e.message,'warning'));
+        const adoptedBook=e=>{globalWorldInfo.value=e.detail;worldInfo.value=getCombinedWorldInfo(currentCharacter.value||{});updateBookNotice();};
+        onMounted(()=>{updateBookNotice();window.addEventListener('rph-sync-status',updateBookNotice);window.addEventListener('rph-worldbook-adopted',adoptedBook);});
+        onBeforeUnmount(()=>{window.removeEventListener('rph-sync-status',updateBookNotice);window.removeEventListener('rph-worldbook-adopted',adoptedBook);});
+        const pendingGlobal=entry=>{if(!bookPending.value||entry?.scope!=='global')return false;selectWorldBook();return true;};
         const showDescriptionPanel = ref(false);
         const showModelSelector = ref(false);
         const modelSelectionTarget = ref('model');
@@ -448,7 +455,6 @@ const app = createApp({
 
         const syncMobileVisualViewport = ({ force = false } = {}) => {
             if (!isMobileViewport()) {
-                closeNavigation();
                 isMobileKeyboardOpen.value = false;
                 lastAppliedMobileViewportHeight = 0;
                 lastAppliedMobileKeyboardInset = 0;
@@ -919,7 +925,7 @@ const app = createApp({
         const isConversationBusy = computed(() => savingUserMessage.value || isGenerating.value || hasActiveToolInlineWork.value);
 
         window.RPGenerationActive=()=>isGenerating.value;
-        window.RPGameBusy=()=>activeImageWrites>0 || isConversationBusy.value || !!userInput.value || !!pendingChatImages.value.length;
+        window.RPGameBusy=()=>activeImageWrites>0 || !!chatHistorySaveTimer || isConversationBusy.value || !!userInput.value || !!pendingChatImages.value.length;
         const presets = ref([]);
         // 抗截断只临时停用 COT，不改写用户保存的开关状态。
         const isPresetEnabled = preset => preset.enabled !== false
@@ -1496,6 +1502,7 @@ const app = createApp({
                             movedElement,
                             element.children[oldIndex < newIndex ? oldIndex : oldIndex + 1]
                         );
+                        if(items===worldInfo&&pendingGlobal(items.value[oldIndex]))return;
                         const item = items.value.splice(oldIndex, 1)[0];
                         items.value.splice(newIndex, 0, item);
                         saveData();
@@ -1931,6 +1938,7 @@ const app = createApp({
         };
 
         const setAutoImageGenEnabled = (enabled) => {
+            if(pendingGlobal(worldInfo.value.find(w=>w.comment==='自动生图')))return false;
             isAutoImageGenEnabled.value = enabled;
             const changed = isAutoImageGenEnabled.value === enabled;
             if (changed) showAutoImageGenToggleToast(enabled);
@@ -1942,6 +1950,7 @@ const app = createApp({
         };
 
         const setWorldInfoEnabled = (entry, enabled, event) => {
+            if(pendingGlobal(entry)){if(event?.target)event.target.checked=entry.enabled;return;}
             if (entry?.comment === '自动生图') {
                 const changed = setAutoImageGenEnabled(enabled);
                 if (!changed && event?.target) event.target.checked = isAutoImageGenEnabled.value;
@@ -8211,7 +8220,7 @@ const app = createApp({
         return {
             switchProfile, createNewProfile, deleteProfile, userProfiles, activeProfileId, showProfileDropdown,
             processMainContent, replaceUserNamePlaceholder,
-            currentView, capacityWarning, openCapacityCleanup, galleryPath, galleryJob, galleryJobLabel, galleryBlurDefault, changeGalleryBlur, showDescriptionPanel, showModelSelector, modelSelectionTarget, openModelSelector, showChatModelSelector, showCharacterEditor, showAddCharacterMenu, showPresetEditor, showUiTemplateEditor,
+            currentView, bookPending, selectWorldBook, capacityWarning, openCapacityCleanup, galleryPath, galleryJob, galleryJobLabel, galleryBlurDefault, changeGalleryBlur, showDescriptionPanel, showModelSelector, modelSelectionTarget, openModelSelector, showChatModelSelector, showCharacterEditor, showAddCharacterMenu, showPresetEditor, showUiTemplateEditor,
             showActiveToolEditor,
             showExportModal, exportItems, selectedExportIndices, // Export Modal
             showContextViewerModal, lastContextMessages, lastTriggeredWorldInfos,
@@ -8445,6 +8454,7 @@ const app = createApp({
                 }
                 if (entries.length > 0) {
                     const normalizedEntries = entries.map(normalizeWorldInfoEntry);
+                    if(normalizedEntries.some(entry=>entry.scope==='global')&&pendingGlobal({scope:'global'}))return;
                     worldInfo.value = [...worldInfo.value, ...normalizedEntries];
                     syncWorldInfoToCurrentCharacter();
                     showToast('世界书导入成功', 'success');
@@ -8477,6 +8487,7 @@ const app = createApp({
                 showWorldInfoEditor.value = true;
             },
             editWorldInfo: (index) => {
+                if(pendingGlobal(worldInfo.value[index]))return;
                 editingWorldInfo.id = index;
                 const data = JSON.parse(JSON.stringify(worldInfo.value[index]));
                 // Ensure defaults
@@ -8498,6 +8509,7 @@ const app = createApp({
                 showWorldInfoEditor.value = true;
             },
             saveWorldInfo: () => {
+                if(pendingGlobal(editingWorldInfo.data))return;
                 editingWorldInfo.data.keys = parseWorldInfoKeysText(worldInfoKeysText.value, editingWorldInfo.data.useRegex);
                 const data = normalizeWorldInfoEntry(editingWorldInfo.data);
                 if (editingWorldInfo.id !== undefined) {
@@ -8510,6 +8522,7 @@ const app = createApp({
 
             },
             deleteWorldInfo: (index) => {
+                if(pendingGlobal(worldInfo.value[index]))return;
                 confirmAction('确定要删除这个世界书条目吗？此操作无法撤销。', () => {
                     worldInfo.value.splice(index, 1);
                     syncWorldInfoToCurrentCharacter();
