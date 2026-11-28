@@ -2,6 +2,9 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>部署我的私人站点 · RP-Hub</title><link rel="stylesheet" href="assets/css/local.css"><link rel="stylesheet" href="assets/css/private.css"></head>
 <body><main><header><a href="private.html">‹ 私人站点</a><span>RP-Hub</span></header><h1>部署我的私人站点</h1>
+<section id="r2" hidden><h2>在现有私人站点开启图片同步</h2>
+<p>先用部署原站的 Cloudflare 账号开通 R2。开通后，使用原站的升级工具启用图片同步，继续使用原来的站点地址。</p>
+<a class="file-button" href="https://developers.cloudflare.com/r2/get-started/" target="_blank" rel="noopener noreferrer">打开 Cloudflare R2 开通指南 ↗</a></section>
 <section><h2>1. 保存站主认领口令</h2><p>口令在此设备生成。部署时填入 Cloudflare 的 CLAIM_SECRET，首次打开站点时再用它认领。</p>
 <button id="generate">生成并复制口令</button><input id="secret" readonly aria-label="站主认领口令" hidden></section>
 <section><h2>2. 部署到你的 Cloudflare</h2><p>在 Cloudflare 连接你的 GitHub 或 GitLab，确认 Worker、D1、私有 R2 和队列名称。首次使用 R2 时，Cloudflare 可能要求你开通 R2。资源和账单归当前选择的账号。</p>

@@ -32,8 +32,8 @@
         if(!token || s.afterRemoval===token)return s;
         return {...s,previousDigest:s.digest,digest:null,bytes:0,status:'removed'};
     }
-    async function remove(s,blob){
-        const account=player(),k=key(account),token=crypto.randomUUID();
+    async function remove(s,blob,token=crypto.randomUUID()){
+        const account=player(),k=key(account);
         if(account){
             const parts=await RPSyncFormat.imageParts(blob);
             await RPPrivateAPI.request(account,'/storage/images/'+s.digest,{method:'DELETE',json:{token,parts}});

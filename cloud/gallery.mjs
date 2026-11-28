@@ -49,8 +49,15 @@ async function legacyParts({account,db,bucket,digest,hints,objectKey}){
 
 export async function galleryRoute({account,db,bucket,path,method,req,readJson}){
     if(path==='/storage/usage' && method==='GET'){
-        const bytes=await db.prepare('SELECT COALESCE(SUM(ABS(bytes)),0) AS used FROM chunks').first('used');
-        return Response.json({bytes});
+        const [usage,cleanup]=await db.batch([db.prepare(`WITH imported AS (
+            SELECT DISTINCT a.account, j.value->>'$.hash' AS hash FROM archives a, json_each(a.manifest,'$.chunks') j
+        ) SELECT CASE WHEN c.image IS NOT NULL THEN 'images' WHEN i.hash IS NOT NULL THEN 'imports' ELSE 'saves' END AS kind,
+            SUM(ABS(c.bytes)) AS bytes FROM chunks c LEFT JOIN imported i ON i.account=c.account AND i.hash=c.hash GROUP BY kind`),
+            db.prepare(`SELECT MIN(CASE WHEN g.lease_until<=unixepoch() THEN g.last_run ELSE 0 END) AS last_run
+                FROM (SELECT DISTINCT account FROM chunks) a LEFT JOIN gc_state g ON g.account=a.account`)]);
+        const categories={images:0,saves:0,imports:0};
+        for(const row of usage.results)categories[row.kind]=row.bytes;
+        return Response.json({bytes:categories.images+categories.saves+categories.imports,categories,...(bucket?{storage:'full'}:{}),lastCleanup:cleanup.results[0]?.last_run||0});
     }
     if(path==='/storage/removed' && method==='GET'){
         const {results}=await db.prepare('SELECT digest,token FROM removed_images WHERE account=?').bind(account).all();

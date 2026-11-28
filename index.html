@@ -91,13 +91,16 @@
             <transition-group name="toast" tag="div" class="toast-stack">
                 <div v-for="toast in toasts" :key="toast.id" role="status" :class="'toast-item toast-item--' + toast.type">
                     <span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="toast.icon"></svg></span>
-                    <span class="toast-text" :title="toast.message">{{ toast.message }}</span>
+                    <button v-if="toast.action" class="toast-text pointer-events-auto" @click="toast.action">{{ toast.message }}</button>
+                    <span v-else class="toast-text" :title="toast.message">{{ toast.message }}</span>
                 </div>
             </transition-group>
         </div>
 
 
-        <app-navigation :current-view="currentView" :open="isNavigationOpen"
+        <button v-if="currentView !== 'gallery' && galleryJobLabel" type="button" class="gallery-job-pill" @click="openLocalArchives('gallery-progress')"><i aria-hidden="true" class="gallery-job-ring" :style="{'--done':(100*galleryJob.at/galleryJob.total)+'%'}"></i>{{ galleryJobLabel }}</button>
+
+        <app-navigation :image-job="galleryJob" :current-view="currentView" :open="isNavigationOpen"
             :memory-processing="isActiveBatchExtracting"
             :ui-template-running="uiTemplateUpdateStatus.state === 'running'" :user="user"
             @update:current-view="$event === 'gallery' ? openLocalArchives('gallery') : currentView = $event"
@@ -1065,8 +1068,8 @@
                 </embedded-view-content>
             </div>
 
-            <iframe v-if="currentView === 'gallery'" src="./gallery.html" title="图库" class="w-full flex-1 min-h-0 border-0"
-                @gallery-menu="toggleNavigation" @gallery-image-change="refreshGalleryImage($event.detail)"></iframe>
+            <iframe v-if="currentView === 'gallery'" :cards.prop="characters" :src="galleryPath" title="图库" class="w-full flex-1 min-h-0 border-0"
+                @gallery-menu="toggleNavigation" @gallery-cloud="openLocalArchives($event.detail)" @gallery-chat="currentView = 'chat'" @gallery-image-change="refreshGalleryImage($event.detail)"></iframe>
 
             <!-- Settings View -->
             <div v-if="currentView === 'settings'" class="management-view settings-view">
@@ -1689,7 +1692,7 @@
                                 </div>
                             </div>
 
-                            <section class="pt-6 border-t border-gray-100 mt-6"><h4 class="settings-subheading mb-4">本地存档</h4><button type="button" @click="openLocalArchives" class="settings-action min-h-[2.875rem]">管理存档点与换机档案</button> <button type="button" @click="openLocalArchives('gallery')" class="settings-action min-h-[2.875rem]">图库</button> <button type="button" @click="openLocalArchives('private.html')" class="settings-action min-h-[2.875rem]">私人站点与登录</button><p id="gameSyncState" role="status"></p></section>
+                            <section class="pt-6 border-t border-gray-100 mt-6"><h4 class="settings-subheading mb-4">本地存档</h4><button type="button" @click="openLocalArchives" class="settings-action min-h-[2.875rem]">管理存档点与换机档案</button> <button type="button" @click="openLocalArchives('gallery')" class="settings-action min-h-[2.875rem]">图库</button><label class="settings-action"><input type="checkbox" role="switch" class="gallery-switch gallery-switch--large" :checked="galleryBlurDefault" @change="changeGalleryBlur"> 打开图库时默认遮挡</label> <button type="button" @click="openLocalArchives('private.html')" class="settings-action min-h-[2.875rem]">私人站点与登录</button><p id="gameSyncState" role="status"></p></section>
                             <!-- Backup & Transfer: the details live in its dialog -->
                             <div v-if="cloudBackup.enabled" class="pt-6 border-t border-gray-100 mt-6">
                                 <h4 class="settings-subheading flex items-center mb-4">
@@ -2385,6 +2388,8 @@
             @update:name="tempUserSetup.name = $event"
             @update:description="tempUserSetup.description = $event"
             @update:person="tempUserSetup.person = $event" @save="saveUserSetup"></user-setup-modal>
+        <action-confirm-modal :show="!!capacityWarning" :message="capacityWarning" confirm-label="去图库清理"
+            @confirm="openCapacityCleanup" @cancel="capacityWarning = ''"></action-confirm-modal>
         <action-confirm-modal :show="showConfirmModal" :message="confirmMessage"
             @confirm="handleConfirm" @cancel="handleCancel"></action-confirm-modal>
 
@@ -2539,7 +2544,7 @@
 
     <script>
         (function (stamp) {
-            ['local-library', 'local-archive','capture-cache','archive-stream', 'card-recovery', 'local-native', 'private-api', 'private-archives', 'image-removals', 'sync-format', 'private-sync', 'private-jobs', 'image-thumbs','image-library', 'image-provider', 'built-in-content', 'core-utils', 'api-utils', 'data-services', 'runtime-services', 'cloud-backup',
+            ['local-library', 'local-archive','capture-cache','archive-stream', 'card-recovery', 'local-native', 'private-api', 'private-archives', 'image-removals', 'sync-format', 'private-sync', 'private-jobs', 'image-thumbs','image-library','image-jobs', 'image-provider','gallery-storage', 'built-in-content', 'core-utils', 'api-utils', 'data-services', 'runtime-services', 'cloud-backup',
                 'update-check', 'ui-components', 'app'].forEach(name => {
                 document.write('<script src="assets/js/' + name + '.js?v=' + stamp + '"><\/script>');
             });

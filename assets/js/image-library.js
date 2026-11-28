@@ -129,6 +129,16 @@
             return marks;
         });
     }
+    async function cardCovers(cards){
+        if(!cards?.length){
+            if(!(await factory.databases()).some(db=>db.name==='RPHubDB'))return new Map();
+            const db=await pending(factory.open('RPHubDB'));
+            try{
+                if(db.objectStoreNames.contains('store'))cards=await pending(db.transaction('store').objectStore('store').get(RPLocalLibrary.key));
+            }finally{db.close();}
+        }
+        return new Map((cards||[]).filter(c=>c?.uuid&&typeof c.avatar==='string'&&c.avatar).map(c=>[c.uuid,c.avatar]));
+    }
     async function gallery(){
         const byDigest=new Map(),entries=[],marks=kept();
         for(const slot of await catalog()){
@@ -153,19 +163,35 @@
         for(const s of rows){const copy={...s,story:dest};store.put(copy,key(copy));}
         await finish(tx);
     }
-    async function remove(s){
-        return navigator.locks.request('rph-image/'+RPLocalScope.id+'/'+key(s),async()=>{
-            const current=await get('slots',key(s)),blob=await get('originals',s.digest);
-            if(!blob||current?.digest!==s.digest)throw Error('这张原图已变更，请刷新图库');
-            await RPImageRemovals.remove(current,blob);
+    async function remove(s,{skipKept=false,token,batch=false,isCurrent=()=>true}={}){
+        return navigator.locks.request('rph-image/'+RPLocalScope.id+'/'+key(s),()=>
+          navigator.locks.request('rph-image-stars/'+RPLocalScope.id,async()=>{
+            const marks=kept();
+            if(skipKept && marks[s.digest])return {skipped:true};
+            const blob=await get('originals',s.digest);
+            if(!isCurrent())throw Error('当前账号已切换');
+            if(!blob){
+                if(RPImageRemovals.known()[s.digest])return {bytes:0};
+                throw Error('找不到所选原图');
+            }
+            // The confirmed digest stays fixed even if a different image now occupies this slot.
+            await RPImageRemovals.remove(s,blob,token);
             const removed=RPImageRemovals.known(),db=await database();
             const tx=db.transaction(['slots','originals'],'readwrite'),slots=tx.objectStore('slots');
+            if(batch)RPLocalScope.imageBatchWrites.add(tx);
             const all=slots.getAll();all.onsuccess=()=>{
-                for(const item of all.result)if(item.digest===s.digest)slots.put(RPImageRemovals.slot(item,removed),key(item));
-                removeUnusedOriginal(tx,s.digest);
+                let retained=false;
+                for(const item of all.result)if(item.digest===s.digest){
+                    const next=RPImageRemovals.slot(item,removed);
+                    if(next===item)retained=true;else slots.put(next,key(item));
+                }
+                if(!retained)tx.objectStore('originals').delete(s.digest);
             };await finish(tx);
-            await setKept([s.digest],false);
-        });
+            if(marks[s.digest]){
+                delete marks[s.digest];localStorage.setItem(keepKey,JSON.stringify(marks),batch?'image-batch':undefined);
+            }
+            return {bytes:blob.size};
+        }));
     }
     async function retireOwners(ids){
         if(!(await factory.databases()).some(d=>d.name==='RPImageLibrary'))return;
@@ -179,5 +205,5 @@
         for(const digest of removed)if(!retained.has(digest))tx.objectStore('originals').delete(digest);
         await finished;
     }
-    window.RPImages={retireOwners,resolve,list,catalog,gallery,setKept,fork,params,remove,device,getOriginal:d=>get('originals',d),raster};
+    window.RPImages={retireOwners,resolve,list,catalog,gallery,cardCovers,setKept,fork,params,remove,device,getOriginal:d=>get('originals',d),raster};
 })();

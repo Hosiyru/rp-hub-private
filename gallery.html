@@ -1,32 +1,71 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图库 · RP-Hub</title><link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/gallery.css">
-<script src="assets/js/theme.js"></script></head>
+<title>图库 · RP-Hub</title><link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/gallery.css"><script src="assets/js/theme.js"></script></head>
 <body>
 <aside class="rail" aria-label="图库分组">
-  <header class="rail-head"><div><h1><span data-icon="image"></span>图库</h1><p id="summary"></p></div><button id="menu" class="tool" aria-label="打开导航" title="打开导航" data-icon="menu"></button></header>
-  <form id="searchForm" role="search"><span data-icon="search"></span><input id="search" type="search" aria-label="搜索角色或提示词" placeholder="搜索角色或提示词"></form>
-  <div class="rail-scroll"><nav id="groups" aria-label="图片分组"></nav><h2 class="section-label">角色</h2><nav id="owners" aria-label="按角色看图"></nav></div>
-  <section id="cloudCapacity" hidden><button id="refreshUsage" title="刷新用量"><b>私人站点 R2</b><span id="cloudUsage"></span></button><div class="meter"><i></i></div></section>
+  <header class="rh"><button id="listBack" class="back mobile-only" aria-label="返回聊天"><span data-icon="back"></span></button><button class="logo app-nav-trigger--embedded" id="menu" aria-label="打开导航" title="打开导航"><span data-icon="img" aria-hidden="true"></span></button><div><h1>图库</h1><p id="summary"></p></div></header>
+  <form class="search" id="searchForm" role="search"><span data-icon="search" aria-hidden="true"></span><input id="search" type="search" aria-label="搜索角色或提示词" placeholder="搜索角色或提示词"></form>
+  <div class="rail-scroll"><nav class="nav" id="groups" aria-label="图片分组"></nav><h2 class="sect">角色卡</h2><nav class="nav" id="owners" aria-label="按角色卡看图"></nav></div>
+  <section class="meter" id="cloudCapacity" hidden><button id="refreshUsage" class="l" title="刷新用量"><b id="meterName">私人站点 R2</b><span id="cloudUsage"></span></button><div id="r2Bar" class="bar"><i></i><em></em></div><small id="usageTime"></small></section>
 </aside>
-<main><header class="top"><button id="back" class="tool" aria-label="返回角色列表" data-icon="back"></button><div class="heading"><h2 id="title">全部图片</h2><p id="galleryCount" aria-live="polite"></p></div>
-<div class="tools"><button id="refresh" class="tool" title="刷新图库" aria-label="刷新图库" data-icon="refresh"></button>
-<button id="blur" class="tool" title="遮挡缩略图" aria-label="遮挡缩略图" aria-pressed="true" data-icon="eye"></button>
-<button id="stars" class="action settings-action"><span data-icon="star"></span>保留图片</button>
-<button id="all" class="action" hidden>全选</button><button id="cancel" class="action" hidden>取消</button></div></header>
-<div class="gallery-scroll"><div id="imageList" class="grid"></div><p id="empty" class="empty-state" hidden></p><button id="moreImages" class="action" hidden>显示更多图片</button></div>
-<div id="dock" hidden><strong id="picked" role="status"></strong><div><button id="unset" class="action">取消保留</button><button id="set" class="action primary">设为保留</button></div></div>
-<p id="status" role="status"></p></main>
+<main class="main"><header class="top hd management-page-heading">
+  <button id="back" class="back" aria-label="返回角色卡列表"><span data-icon="back" aria-hidden="true"></span></button>
+  <button id="cancel" class="x back" hidden aria-label="取消选择"><span data-icon="x" aria-hidden="true"></span></button>
+  <div class="tt"><h2 id="title">全部图片</h2><p id="galleryCount"></p><button id="switchGroup" class="mobile-only" aria-label="切换角色卡分组" title="切换角色卡分组" hidden></button></div>
+  <div class="tools acts">
+    <button id="blur" class="btn icon ib settings-icon-button" title="遮挡缩略图" aria-label="遮挡缩略图" aria-pressed="true"><span data-icon="eyeoff" aria-hidden="true"></span></button>
+    <button id="stars" class="btn desktop-action settings-action" aria-label="保留图片"><span data-icon="star" aria-hidden="true"></span>保留</button>
+    <button id="export" class="btn desktop-action settings-action" ><span data-icon="dl" aria-hidden="true"></span>导出</button>
+    <button id="deleteMenuButton" class="btn danger ib red" aria-label="删除" aria-haspopup="dialog" aria-expanded="false"><span data-icon="trash" aria-hidden="true"></span><span class="desktop-action">删除</span></button>
+    <button id="moreMenuButton" class="btn icon ib settings-icon-button" aria-label="更多" aria-haspopup="dialog" aria-expanded="false"><span data-icon="more" aria-hidden="true"></span></button>
+    <button id="all" class="btn" hidden>全选</button><button id="refreshStorage" class="btn ib" hidden aria-label="刷新"><span data-icon="refresh" aria-hidden="true"></span><span class="desktop-action">刷新</span></button>
+  </div></header>
+  <section class="job" id="jobPanel" hidden aria-label="删除进度"><div class="job-copy"><b id="jobTitle"></b> <span id="jobDetail"></span> <button class="fail" id="jobFailures" hidden></button></div><div class="job-actions acts"><button id="jobPause" class="btn sm">暂停</button><button id="jobCancel" class="btn sm danger">取消</button></div><progress id="jobBar" aria-label="已处理图片"></progress></section>
+  <section class="goal" id="quickSummary" hidden><div class="g"><div class="t"><b id="targetSummary"></b><span id="goalBytes"></span></div><div class="bar" id="goalBar"><i></i></div></div><div class="short" id="shortfall"><span></span><button id="topUp" class="btn sm">按时间补足</button></div></section>
+  <div class="scroll gallery-scroll"><div id="imageList" class="grid"></div><p id="empty" class="empty-state" hidden></p><button id="moreImages" class="btn" hidden>显示更多图片</button></div>
+  <section class="pg" id="storagePage" hidden aria-label="存储明细">
+    <section class="box" id="cloudBox" hidden><h5>私人站点 R2 <span>免费额度 10 GB</span></h5><div class="big"><b id="r2Bytes"></b><span>/ 10 GB</span></div><div class="bar"><i></i><em></em></div><div class="scale"><span>0</span><span>8 GB 提醒</span><span>10 GB</span></div><div id="cloudRows"></div><button class="btn danger wide" id="storageClean"><span data-icon="broom" aria-hidden="true"></span>快捷清理</button></section>
+    <section class="box" id="basicBox" hidden><h5><strong>私人站点<span class="vpill">基础版</span></strong><span>不绑卡</span></h5><div class="big"><b id="basicBytes"></b><span>存档与迁入档案</span></div><div id="basicRows"></div>
+      <div class="up"><div><b>开启图片同步</b><small>开通 R2（需绑卡，免费 10 GB），图片也能跨设备看</small></div><a id="enablePictures" class="btn primary" href="deploy.html#r2" target="_top">去开启</a></div></section>
+    <section class="box cloud0" id="offlineBox"><span class="ci" data-icon="db" aria-hidden="true"></span><b>云端未连接</b><p>图片和进度只存在这台设备。<br class="phone-break">连接私人站点后，换设备也能继续玩。</p><a id="connectCloud" class="btn primary" href="private.html" target="_top">连接云端</a></section>
+    <section class="box"><h5>本机 <span id="estimate"></span></h5><div id="localRows"></div></section>
+    <label class="box set"><span><b>打开图库时默认遮挡</b><small>开启时每次进入都先遮挡；关闭后记住上次的遮挡状态</small></span><input class="gallery-switch gallery-switch--large" id="storageBlur" type="checkbox" role="switch" aria-label="打开图库时默认遮挡"></label>
+  </section>
+  <div class="dock" id="dock" hidden><div class="sum" id="selectionTotal"><b id="picked"></b><span id="pickedBytes"></span></div>
+    <label class="tg" id="filterPicked" hidden><input class="gallery-switch" type="checkbox" role="switch" id="onlyPicked">只看已选</label>
+    <button id="deletePicked" class="btn solid-danger" hidden><span data-icon="trash" aria-hidden="true"></span>删除</button><button id="zip" class="btn primary" hidden><span data-icon="dl" aria-hidden="true"></span>导出 ZIP</button>
+    <button id="unset" class="btn">取消保留</button><button id="set" class="btn primary"><span data-icon="star" aria-hidden="true"></span>设为保留</button>
+    <div class="pack" id="pack" hidden><b id="packStatus"></b><progress id="packBar" aria-label="打包进度"></progress></div><button class="btn" id="packCancel" hidden>取消</button>
+  </div><p id="status" role="status"></p>
+</main>
+<dialog class="pop sheet" id="deleteMenu" aria-label="删除方式"><div class="grab"></div><h4 class="mobile-only">删除图片</h4><p class="mobile-only hint" id="deleteHint"></p>
+  <button id="manual" class="mi" ><span class="ico" data-icon="pick" aria-hidden="true"></span><span class="tx"><b>手动挑选</b><small>按角色筛选，自己勾选要删的图</small></span><span class="chev" data-icon="fwd" aria-hidden="true"></span></button>
+  <button id="quick" class="mi" ><span class="ico" data-icon="broom" aria-hidden="true"></span><span class="tx"><b>快捷清理</b><small>从最早的图开始，自动勾选到目标大小，可再取消</small></span><span class="chev" data-icon="fwd" aria-hidden="true"></span></button>
+</dialog>
+<dialog class="pop sheet" id="moreMenu" aria-label="更多操作"><div class="grab"></div>
+  <div class="mobile-only"><button id="mobileStars" class="mi" ><span class="ico" data-icon="star" aria-hidden="true"></span><span class="tx"><b>保留图片</b><small>勾选后快捷清理会跳过</small></span><span class="chev" data-icon="fwd" aria-hidden="true"></span></button><button id="mobileExport" class="mi" ><span class="ico" data-icon="dl" aria-hidden="true"></span><span class="tx"><b>导出</b><small>选图打包成 ZIP</small></span><span class="chev" data-icon="fwd" aria-hidden="true"></span></button><div class="psep"></div></div>
+  <button id="refresh" class="mi" ><span class="ico" data-icon="refresh" aria-hidden="true"></span><span class="tx"><b>刷新</b><small>重新读取图片和云端用量</small></span> </button><button id="showStorage" class="mi" ><span class="ico" data-icon="db" aria-hidden="true"></span><span class="tx"><b>存储空间</b><small>本机与私人站点各占多少</small></span><span class="r" id="menuUsage"></span></button>
+  <div class="psep"></div><label class="mi"><span class="ico"><span data-icon="eyeoff" aria-hidden="true"></span></span><span class="tx"><b>打开图库时默认遮挡</b><small>关闭后记住上次状态</small></span><input class="gallery-switch" id="menuBlur" type="checkbox" role="switch" aria-label="打开图库时默认遮挡"></label>
+</dialog>
+<dialog class="dlg sheet" id="targetDialog" aria-labelledby="targetTitle"><form id="targetForm"><div class="grab"></div><div class="di neutral"><span data-icon="broom" aria-hidden="true"></span></div><h4 id="targetTitle">要腾出多少空间？</h4><p class="hint">从最早生成的图开始勾选，已保留的图会跳过。下一步还能逐张取消。</p>
+  <fieldset id="target" aria-label="清理目标"><label class="radio"><input type="radio" name="goal" value="under"><b>降到 8 GB 以下</b><small id="targetCurrent"></small><span class="r" id="targetDelta"></span></label>
+  <label class="radio"><input type="radio" name="goal" value="1"><b>腾出 1 GB</b></label>
+  <label class="radio"><input type="radio" name="goal" value="2"><b>腾出 2 GB</b></label>
+  <label class="radio"><input type="radio" name="goal" value="5"><b>腾出 5 GB</b></label>
+  <label class="radio"><input type="radio" name="goal" value="custom"><b>自定义</b><input id="customMB" type="number" aria-label="自定义 MB" min="0.001" step="any" inputmode="decimal" placeholder="MB"></label></fieldset>
+  <p id="targetError" role="status"></p><footer class="bt"><button type="button" class="btn" id="targetCancel">取消</button><button class="btn primary modal-primary-button">开始挑选</button></footer></form></dialog>
+<dialog class="dlg" id="confirmDialog" aria-labelledby="confirmTitle"><div class="di"><span data-icon="trash" aria-hidden="true"></span></div><h4 id="confirmTitle"></h4><p id="confirmCount"></p><div class="aff" id="confirmPlaces"></div><p class="mute">删除在后台进行，可以回到聊天继续玩。</p><footer class="bt"><button class="btn" id="confirmBack" autofocus>取消</button><button class="btn solid-danger" id="confirmDelete">删除</button></footer></dialog>
+<dialog class="dlg sheet" id="resultDialog" aria-labelledby="resultTitle"><div class="grab"></div><div class="result-head"><div class="di ok"><span data-icon="check" aria-hidden="true"></span></div><div><h4 id="resultTitle"></h4><p id="resultInfo"></p></div></div><div class="aff" id="failedRows"></div><footer class="bt"><button class="btn" id="jobDismiss" autofocus>完成</button><button class="btn primary" id="retryFailed">重试</button></footer></dialog>
 <dialog id="imageView" aria-labelledby="imageTitle"><div class="viewer">
-<header><div><h2 id="imageTitle"></h2><span id="position"></span></div><button id="close" class="tool" autofocus aria-label="关闭大图" data-icon="close"></button></header>
-<div class="stage"><button id="prev" class="tool" aria-label="上一张" data-icon="back"></button><img id="originalImage" alt="" hidden><p id="missing"></p><button id="next" class="tool" aria-label="下一张" data-icon="next"></button></div>
-<footer><p id="prompt"></p><p id="imageInfo"></p><p id="places"></p><div class="viewer-actions"><a id="saveOriginal" class="action" download hidden>下载原图</a><button id="removeImage" class="action danger" hidden>删除原图</button>
-<button id="restoreImage" class="action" hidden>从文件补回原图</button><input id="originalFile" type="file" accept="image/*" hidden>
-<label id="legacyLabel" hidden>原魔改站地址 <input id="legacySite" type="url" placeholder="https://…"><button class="action" id="readLegacy">读取旧站原图</button></label></div><p id="viewerStatus" role="status"></p></footer>
+  <div class="vtop"><button class="gl" id="mobileClose" aria-label="关闭大图"><span data-icon="x" aria-hidden="true"></span></button><span id="mobilePosition"></span><span class="vtop-space"></span></div>
+  <div class="stage"><span class="pos" id="position"></span><button id="prev" class="nav-l" aria-label="上一张"><span data-icon="back" aria-hidden="true"></span></button><img id="originalImage" alt="" hidden><p id="missing"></p><button id="next" class="nav-r" aria-label="下一张"><span data-icon="fwd" aria-hidden="true"></span></button></div>
+  <aside class="side info"><div class="sh"><button id="close" class="gl" aria-label="关闭大图"><span data-icon="x" aria-hidden="true"></span></button></div><div><h4 id="imageTitle"></h4><div class="where" id="places"></div></div><div><div class="lbl">提示词</div><p class="prompt" id="prompt"></p><button id="expandPrompt" class="more mobile-only">展开</button></div><dl class="kv" id="imageInfo"></dl>
+  <div class="bt bt2"><button id="saveOriginal" class="btn" hidden><span data-icon="dl" aria-hidden="true"></span>下载原图</button><button id="removeImage" class="btn danger" hidden aria-label="删除原图"><span data-icon="trash" aria-hidden="true"></span>删除</button></div>
+  <button id="restoreImage" class="btn" hidden>从文件补回原图</button><input id="originalFile" type="file" accept="image/*" hidden><label id="legacyLabel" hidden>原魔改站地址 <input id="legacySite" type="url" placeholder="https://…"><button class="btn" id="readLegacy">读取旧站原图</button></label><p id="viewerStatus" role="status"></p></aside>
 </div></dialog>
 <script>
 if (window === window.parent && location.protocol !== 'file:') {
-    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','private-api','private-archives','image-removals','sync-format','private-sync','image-thumbs','image-library','image-provider'])
+    for (const name of ['local-scope','local-library','local-archive','capture-cache','archive-stream','card-recovery','local-native','private-api','private-archives','image-removals','sync-format','private-sync','image-thumbs','image-library','image-jobs','image-provider'])
         document.write('<script src="assets/js/'+name+'.js"><\/script>');
 }
-</script><script src="assets/js/gallery.js"></script></body></html>
+</script><script src="assets/js/gallery-storage.js"></script><script src="assets/js/gallery-export.js"></script><script src="assets/js/gallery.js"></script></body></html>

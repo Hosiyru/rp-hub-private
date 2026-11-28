@@ -2036,6 +2036,45 @@ const app = createApp({
                 card.classList.remove('is-generation-error');void loadGeneratedImageCard(card);
             }
         }
+        const galleryJob=ref(window.RPImageJobs?.state),galleryPath=ref('./gallery.html');
+        const capacityWarning=ref('');
+        const canCheckCapacity=()=>currentView.value==='chat'&&!document.hidden&&!showUserSetupModal.value;
+        function openCapacityCleanup(){capacityWarning.value='';return openLocalArchives('gallery-clean');}
+        async function checkCapacity(){
+            if(!_initComplete||!canCheckCapacity())return;
+            const bytes=await RPGalleryStorage.dailyUsage().catch(()=>null);
+            if(!bytes||!canCheckCapacity())return;
+            const text='私人站点已用 '+(bytes/1e9).toLocaleString('zh-CN',{maximumFractionDigits:2})+' GB / 10 GB';
+            if(bytes>9.5e9)capacityWarning.value=text+'，剩余空间不足 0.5 GB。';
+            else showToast(text+' · 去图库清理','warning',10000,openCapacityCleanup);
+        }
+        watch([currentView,showUserSetupModal],checkCapacity);
+        const galleryBlurDefault=ref(RPLocalScope.disk.getItem('__rph_gallery_blur_default')!=='off');
+        const readGalleryBlur=()=>{galleryBlurDefault.value=RPLocalScope.disk.getItem('__rph_gallery_blur_default')!=='off';};
+        const changeGalleryBlur=e=>{RPLocalScope.disk.setItem('__rph_gallery_blur_default',e.target.checked?'on':'off');readGalleryBlur();};
+        const galleryJobLabel=computed(()=>{
+            const s=galleryJob.value;
+            if(!s||!['running','paused'].includes(s.status))return '';
+            return (s.status==='paused'?'删除已暂停 ':'删除中 ')+s.at+'/'+s.total;
+        });
+        function updateGalleryJob(){
+            const previous=galleryJob.value,s=window.RPImageJobs?.state;
+            galleryJob.value=s;
+            if(previous?.status==='running'&&s?.status==='done')
+                showToast('已删除 '+s.done+' 张'+(s.failed.length?'，'+s.failed.length+' 张失败 · 查看详情':''),'info',4500,
+                    s.failed.length?()=>openLocalArchives('gallery-progress'):null);
+        }
+        function changedGalleryImages(e){for(const digest of e.detail)refreshGalleryImage({digest});}
+        onMounted(()=>{
+            document.addEventListener('visibilitychange',checkCapacity);
+            updateGalleryJob();window.addEventListener('storage',readGalleryBlur);window.addEventListener('gallery-default-blur',readGalleryBlur);window.addEventListener('rph-images-changed',changedGalleryImages);
+            window.addEventListener('rph-image-job',updateGalleryJob);
+        });
+        onBeforeUnmount(()=>{
+            document.removeEventListener('visibilitychange',checkCapacity);
+            window.removeEventListener('storage',readGalleryBlur);window.removeEventListener('gallery-default-blur',readGalleryBlur);window.removeEventListener('rph-images-changed',changedGalleryImages);
+            window.removeEventListener('rph-image-job',updateGalleryJob);
+        });
         function hydrateGeneratedImages(root){
             if(!root)return;
             const cards=root.matches(imageSelector)?[root]:root.querySelectorAll(imageSelector);
@@ -3053,9 +3092,9 @@ const app = createApp({
         // --- Methods ---
 
         // Toast Notification
-        const showToast = (message, type = 'info', duration = 2000) => {
+        const showToast = (message, type = 'info', duration = 2000, action = null) => {
             const id = `${Date.now()}-${toastIdSeed++}`;
-            toasts.value.push({ id, message, type, icon: getToastIcon(message, type) });
+            toasts.value.push({ id, message, type, action, icon: getToastIcon(message, type) });
             setTimeout(() => {
                 toasts.value = toasts.value.filter(t => t.id !== id);
             }, duration);
@@ -3519,9 +3558,12 @@ const app = createApp({
         };
 
         const openLocalArchives = async (page) => {
-            const destination = page === 'private.html' ? page : 'local.html';
+            const destination = page === 'private.html' || page === 'deploy.html#r2' ? page : 'local.html';
             if (isConversationBusy.value) return showToast('请等待当前回复结束后再管理存档', 'info');
-            if (page === 'gallery') { currentView.value = 'gallery'; return; }
+            if (page === 'gallery'||page === 'gallery-progress'||page === 'gallery-clean') {
+                galleryPath.value='./gallery.html'+(page==='gallery-clean'?'#clean':page==='gallery-progress'?'#progress':'');
+                currentView.value='gallery';return;
+            }
             try {
                 if (!_initComplete) { location.assign(destination); return; }
                 await saveData({propagate:true});
@@ -7854,6 +7896,7 @@ const app = createApp({
 
             // 初始化守卫解除：此后 saveData 才允许写入 user / memorySettings
             _initComplete = true;
+            void checkCapacity();
 
             // Restore Last Active Session
             if (lastActiveCharacterId.value !== null && characters.value[lastActiveCharacterId.value]) {
@@ -8168,7 +8211,7 @@ const app = createApp({
         return {
             switchProfile, createNewProfile, deleteProfile, userProfiles, activeProfileId, showProfileDropdown,
             processMainContent, replaceUserNamePlaceholder,
-            currentView, showDescriptionPanel, showModelSelector, modelSelectionTarget, openModelSelector, showChatModelSelector, showCharacterEditor, showAddCharacterMenu, showPresetEditor, showUiTemplateEditor,
+            currentView, capacityWarning, openCapacityCleanup, galleryPath, galleryJob, galleryJobLabel, galleryBlurDefault, changeGalleryBlur, showDescriptionPanel, showModelSelector, modelSelectionTarget, openModelSelector, showChatModelSelector, showCharacterEditor, showAddCharacterMenu, showPresetEditor, showUiTemplateEditor,
             showActiveToolEditor,
             showExportModal, exportItems, selectedExportIndices, // Export Modal
             showContextViewerModal, lastContextMessages, lastTriggeredWorldInfos,

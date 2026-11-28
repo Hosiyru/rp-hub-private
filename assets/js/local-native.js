@@ -28,6 +28,22 @@
             await call('finish',{token});
         } catch(e){await call('cancel',{token}).catch(()=>{});throw e;}
     }
+    async function openBinary(name,mime,signal) {
+        const token=await call('begin',{kind:'export-binary',name,mime});
+        return {
+            async write(blob){
+                for(let at=0;at<blob.size;at+=262144){
+                    signal.throwIfAborted();
+                    const data=await new Promise((ok,no)=>{
+                        const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);
+                        r.readAsDataURL(blob.slice(at,at+262144));
+                    });
+                    await call('append',{token,data});
+                }
+            },
+            close:()=>call('finish',{token}),abort:()=>call('cancel',{token})
+        };
+    }
     async function flush() {
         clearTimeout(timer);timer=null;
         if(!enabled()||!port||writing||!changed) return;
@@ -123,5 +139,5 @@
         const body={...pkg.body,blocks};return JSON.stringify({type:'rp-hub-local',body,digest:await RPLocalArchive.codec.hash(JSON.stringify(body))});
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
-    window.RPLocalNative={available:()=>!!port,enabled,setEnabled,dirty,flush,read,readBackup,exportFile:(text,name)=>write(text,'export',{name})};
+    window.RPLocalNative={available:()=>!!port,enabled,setEnabled,usage:()=>call('usage'),dirty,flush,read,readBackup,openBinary,exportFile:(text,name)=>write(text,'export',{name})};
 })();

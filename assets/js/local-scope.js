@@ -57,9 +57,10 @@
             const req=original.apply(this,args);track(this.source.objectStore||this.source,this.primaryKey,false);return req;
         };
     }
-    function changed() {
-        disk.setItem(revisionKey,crypto.randomUUID()); window.RPLocalNative?.dirty();
-        window.dispatchEvent(new Event('rph-local-change'));
+    const imageBatchWrites=new WeakSet();
+    function changed(reason) {
+        disk.setItem(revisionKey,(reason==='image-batch'?'image-batch/':'')+crypto.randomUUID()); window.RPLocalNative?.dirty();
+        window.dispatchEvent(new CustomEvent('rph-local-change',{detail:reason}));
     }
     const dbRegistry = '__rph_registered_db_'+id, keyRegistry = '__rph_registered_keys_'+id;
     const retain = (registry, name) => {
@@ -68,7 +69,7 @@
     };
     const methods = {
         getItem: key => disk.getItem(namespace + key),
-        setItem: (key, value) => { retain(keyRegistry,String(key)); disk.setItem(namespace + key, value); changed(); },
+        setItem: (key, value, reason) => { retain(keyRegistry,String(key)); disk.setItem(namespace + key, value); changed(reason); },
         removeItem: key => { disk.removeItem(namespace + key); changed(); },
         clear: () => { keys().forEach(key => disk.removeItem(namespace + key)); changed(); },
         key: index => keys()[index] ?? null
@@ -85,7 +86,7 @@
         const req = factory.open(namespace + name,...args);
         req.addEventListener('upgradeneeded',()=>disk.setItem(storeMark(namespace+name,null),crypto.randomUUID()));
         req.addEventListener('success', () => req.result.addEventListener('complete', e => {
-            if (e.target.mode === 'readwrite') changed();
+            if (e.target.mode === 'readwrite') changed(imageBatchWrites.has(e.target)?'image-batch':undefined);
         }, true));
         return req;
     }
@@ -110,5 +111,5 @@
         const hold=()=>navigator.locks.request('rph-live/'+id,{mode:'shared'},()=>new Promise(ok=>{release=ok;}));
         hold();window.addEventListener('pagehide',()=>release?.());window.addEventListener('pageshow',e=>{if(e.persisted)hold();});
     }
-    window.RPLocalScope = { id, changed, install, factory, storageFactory:scoped, disk, catalog, prefix, activeKey,storeMark };
+    window.RPLocalScope = { id, changed, install, factory, storageFactory:scoped, disk, catalog, prefix, activeKey,storeMark, imageBatchWrites };
 })();

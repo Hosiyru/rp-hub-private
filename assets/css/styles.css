@@ -383,8 +383,8 @@ html:-webkit-full-screen #app .app-main {
     border-radius: var(--r-lg);
     background: rgb(var(--gray-500) / 0.06);
     color: var(--c-text-2);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--nav-label-size);
+    font-weight: var(--nav-label-weight);
     text-align: left;
     transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease, color var(--dur-2) ease,
         box-shadow var(--dur-2) ease, transform var(--dur-3) var(--ease-out);
@@ -2618,3 +2618,6 @@ button.sortable-item-main:focus-visible { outline: 2px solid rgb(var(--primary-4
     }
     .island-button { width: 2.25rem; height: 2.25rem; }
 }
+.gallery-job-pill { position: fixed; z-index: 35; bottom: calc(6.5rem + env(safe-area-inset-bottom)); right: 14px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border: 1px solid var(--c-border); border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--c-accent-text); background: var(--glass-bg-strong); backdrop-filter: blur(16px); box-shadow: var(--shadow-3); }
+.gallery-job-ring { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--c-accent-text) var(--done),var(--c-border) 0); mask: radial-gradient(circle,transparent 43%,black 48%); }
+.gallery-job-pill .gallery-job-ring { width: 28px; height: 28px; }

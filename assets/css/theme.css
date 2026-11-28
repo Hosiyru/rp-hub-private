@@ -4,6 +4,8 @@
 
 :root {
     color-scheme: light;
+    --nav-label-size: 13px;
+    --nav-label-weight: 500;
 
     /* Type: each context gets the face made for it.
        Sans for interface and dialogue, serif for names and titles, mono for code and figures. */
@@ -384,7 +386,46 @@
 :root[data-app-theme="dark"] :is([class~="bg-[#e4e4df]"], [class~="bg-[#e0e0db]"]) { background-color: rgb(var(--stone-100)) !important; }
 :root[data-app-theme="dark"] [class~="border-[#d4d4ce]"] { border-color: rgb(var(--stone-200)) !important; }
 
+/* Shared by the gallery filters and the gallery preference in Settings. */
+.gallery-switch {
+    --thumb-size: 14px;
+    --thumb-travel: 12px;
+    appearance: none;
+    box-sizing: border-box;
+    position: relative;
+    flex: none;
+    width: calc(var(--thumb-size) + var(--thumb-travel) + 4px);
+    height: calc(var(--thumb-size) + 4px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: rgb(var(--gray-300));
+    cursor: pointer;
+    touch-action: pan-y;
+}
+.gallery-switch--large { --thumb-size: 20px; --thumb-travel: 16px; }
+.gallery-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border-radius: 50%;
+    background: white;
+    box-shadow: var(--shadow-1);
+    transform: translateX(0);
+}
+.gallery-switch:checked { background-color: rgb(var(--primary-600)); }
+.gallery-switch:checked::after { transform: translateX(var(--thumb-travel)); }
+.gallery-switch:focus-visible { outline: 2px solid var(--c-accent-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .gallery-switch { transition: background-color var(--dur-1) var(--ease-in-out); }
+    .gallery-switch::after { transition: transform var(--dur-1) var(--ease-in-out); }
+}
 @media (prefers-reduced-motion: reduce) {
+    .gallery-switch, .gallery-switch::after { transition-property: none; }
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;

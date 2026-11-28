@@ -81,7 +81,7 @@
     async function sessionReady() {
         account=await api('/me');
         RPPrivateSync.reset();$('jobList').replaceChildren();$('jobOutput').textContent='';
-        RPPrivateAPI.save({...saved(),account:account.id,syncVersion:linked.syncVersion,gameVersion:linked.gameVersion,imageVersion:linked.imageVersion,recoveryVersion:linked.recoveryVersion});
+        RPPrivateAPI.save({...saved(),account:account.id,storage:linked.storage==='basic'?'basic':'full',syncVersion:linked.syncVersion,gameVersion:linked.gameVersion,imageVersion:linked.imageVersion,recoveryVersion:linked.recoveryVersion});
         if(linked.syncVersion===1)RPPrivateSync.restoreMode(local.getItem('__rph_mode_'+journalKey()));
         show('jobs',linked.syncVersion===1);show('sync',linked.syncVersion===1);$('syncMode').value=RPPrivateSync.mode();renderSync();
         RPPrivateSync.schedule(1000);

@@ -371,12 +371,12 @@
         if(value==='auto')schedule(0);
     }
     function changed(){status(mode()==='auto'?'本机已保存 · 待同步':'本机已保存');schedule();}
-    window.addEventListener('rph-local-change',changed);
-    window.addEventListener('storage',e=>{if(e.key==='__rph_revision_'+scope.id)changed();});
+    window.addEventListener('rph-local-change',e=>{if(e.detail!=='image-batch')changed();});
+    window.addEventListener('storage',e=>{if(e.key==='__rph_revision_'+scope.id&&!e.newValue?.startsWith('image-batch/'))changed();});
     for(const event of ['online','pageshow','focus'])window.addEventListener(event,()=>schedule(0));
     document.addEventListener('resume',()=>schedule(0));
     document.addEventListener('visibilitychange',()=>schedule(0));
-    window.RPPrivateSync={run,backups,restoreCard,mode,restoreMode,changeMode,schedule,submitJob,get branch(){const s=api.session();return accountKey(s)?base(s)?.branch:null;},get status(){return message;},get heads(){return remoteHeads;},
+    window.RPPrivateSync={run,backups,restoreCard,mode,restoreMode,changeMode,schedule,submitJob,get branch(){const s=api.session();return accountKey(s)?base(s)?.branch:null;},get status(){return message;},get synced(){const s=api.session(),b=accountKey(s)&&base(s);return !!b?.id&&b.stamp===revision();},get heads(){return remoteHeads;},
         reset(){clearTimeout(timer);remoteHeads=[];status('本机已保存');},get busy(){return !!activity;},allowFirst(){const c=context(false);disk.setItem(prefix(c.s)+'allow/'+scope.id,'1');}};
     const retireKey='__rph_sync_retire/'+scope.id,retire=disk.getItem(retireKey);
     if(retire)archive.retireSyncCopy(JSON.parse(retire)).then(ok=>{if(ok)disk.removeItem(retireKey);}).catch(()=>{});

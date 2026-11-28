@@ -121,7 +121,11 @@
         const {blocks,state}=await stableSnapshot();
         const point = {id:uid(),run:scope.id,name,time:Date.now(),state};
         const tx = (await meta).transaction(['points','blocks'],'readwrite');
-        Object.entries(blocks).forEach(([k,v])=>tx.objectStore('blocks').put(v,k));
+        const store=tx.objectStore('blocks');
+        for(const [key,value] of Object.entries(blocks)){
+            const exists=store.getKey(key);
+            exists.onsuccess=()=>{if(exists.result===undefined)store.add(value,key);};
+        }
         tx.objectStore('points').add(point,point.id);
         await done(tx);
         scope.changed();
